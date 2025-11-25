@@ -45,7 +45,7 @@ Genolve+ requires the following input files:
 
 1. Source genome file (e.g., `FJSA.txt`): Synteny blocks representing the ancestral genome
 2. Target genome file (e.g., `MTZ.txt`): Synteny blocks representing the derived genome
-3. Weight ratios file** (e.g., `weight_ratios.txt`): Cost assignments for each rearrangement type
+3. Weight ratios file (e.g., `weight_ratios.txt`): Cost assignments for each rearrangement type
 4. Foreign DNA fragments file (e.g., `frag.txt`): List of non-homologous DNA segments
 
 # Input Format
@@ -150,7 +150,6 @@ If you use Genolve+ in your research, please cite:
   author = {[Ottovon Bismark Dakurah, Helene Fouche, Tammara Poa siang Koh, Hugh-George Patterton]},
   year = {[2025]},
   url = {https://github.com/Ottovon-Bis89/Genolve2}
-}
 ```
 
 # References
@@ -169,6 +168,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 - Mauve Development Team: For providing the synteny block alignment tool
 - Stellenbosch University HPC
+- Caitlin Short, for reviewing the code of Genolve2
 
 Contact
 
