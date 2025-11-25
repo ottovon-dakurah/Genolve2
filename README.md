@@ -170,13 +170,14 @@ MIT
 - Stellenbosch University HPC, where the simulations and analysis was done
 - Caitlin Short, for reviewing the code of Genolve2
 
-Contact
+
+# Contact
 
 For questions, issues, or suggestions, please:
 - Open an issue on [GitHub Issues](https://github.com/Ottovon-Bis89/Genolve2/issues)
 - Contact: [odakurah@sun.ac.za]
 
-Version History
+# Version History
 
 - v1.0.0 (2025-05-12): Initial release
 
