@@ -162,12 +162,12 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 # License
 
-[MIT]
+MIT
 
 # Acknowledgments
 
 - Mauve Development Team: For providing the synteny block alignment tool
-- Stellenbosch University HPC
+- Stellenbosch University HPC, where the simulations and analysis was done
 - Caitlin Short, for reviewing the code of Genolve2
 
 Contact
