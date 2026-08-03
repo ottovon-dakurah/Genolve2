@@ -1,20 +1,18 @@
 import random
+import numpy as np
 from Path_node import Node
 
 
 class Constraints:
     def __init__(self, genomeB):
-         self.genome = genomeB
-       
+        self.genome = genomeB
+        self.loop_weights = []
 
     def longest_chromosome_genes(self):
         """
-        Calculates the length of the longest chromosome in the genome.
+        Calculates the length (number of genes) of the longest chromosome in the genome.
 
-        This method iterates through each chromosome in the genome and
-        determines the length of the longest chromosome.
-
-        @return: The length of the longest chromosome.
+        @return: The number of genes in the longest chromosome.
         @rtype: int
         """
         longest_chromosome_length = 0
@@ -23,101 +21,137 @@ class Constraints:
             if chromosome_length > longest_chromosome_length:
                 longest_chromosome_length = chromosome_length
         return longest_chromosome_length
-  
+
     def calculate_loop_size(self):
         """
-    Calculates the loop sizes for the genes in the longest chromosome.
-    
-    @return List of loop sizes as a fraction of the total number of genes in the longest chromosome.
-    """
-        sizes = []
+        Calculates loop distances (in base pairs) for genes along the longest chromosome.
+        
+        Uses the median coding gene length in S. cerevisiae (~1,400 bp) to convert 
+        gene index distances into physical genomic separations.
+
+        @return: List of physical loop distances in base pairs.
+        @rtype: list of int
+        """
+        distances_bp = []
         num_genes = self.longest_chromosome_genes()
         if num_genes == 0:
-            return sizes
+            return distances_bp
+        
+        # S. cerevisiae median gene length ~1.4 kb
+        avg_gene_length_bp = 1400  
         for gene_index in range(1, num_genes + 1):
-            loop_size = gene_index / num_genes
-            sizes.append(loop_size)
-           
-        return sizes
+            distances_bp.append(gene_index * avg_gene_length_bp)
+
+        return distances_bp
 
     def calculate_average_angle(self, sizes):
         """
         Calculates the average angle for each size provided.
 
-        This method computes the average angle by dividing the number of genes
-        in the longest chromosome by each size in the given list of sizes.
-
         Args:
-            sizes (list): A list of sizes for which the average angles need to be calculated.
+            sizes (list): A list of sizes or distances.
 
         Returns:
-            list: A list of average angles corresponding to each size in the input list.
+            list: A list of average angles.
         """
         num_genes = self.longest_chromosome_genes()
         average_angles = []
         for size in sizes:
-            average_angle = (num_genes / size)
+            average_angle = (num_genes / size) if size != 0 else 0
             average_angles.append(average_angle)
         return average_angles
-    
-    def calculate_loop_weight(self, sizes):
-        """
-        Calculate loop weights based on the given sizes.
 
-        This method calculates the loop weights for each size in the input list `sizes`.
-        For each size, if the size is less than or equal to 0.4, the weight is set to 
-        (W1 * 0.8, W2 * 0.8). Otherwise, the weight is set to (W1 * 0.2, W2 * 0.2).
+    def calculate_loop_weight(self, genomic_distances_bp=None, gamma=1.2):
+        """
+        Calculates loop/rearrangement weights based on an empirical Hi-C contact decay 
+        model for Saccharomyces cerevisiae: P(s) = (s / s_min)^(-gamma).
 
         Args:
-            sizes (list of float): A list of size values.
+            genomic_distances_bp (list, optional): Distance in base pairs between interacting locus pairs. 
+                                                  If None, calculates relative physical distances across the genome.
+            gamma (float): Empirical contact decay exponent for S. cerevisiae chromatin (typically 1.0 to 1.5).
 
         Returns:
-            list of tuple: A list of tuples containing the calculated weights.
-
-        Example:
-            sizes = [0.3, 0.5, 0.4]
-            result = calculate_loop_weight(sizes)
-            # result will be [(0.8, 0.8), (0.2, 0.2), (0.8, 0.8)]
+            list of tuple: Computed (W1, W2) loop weights proportional to Hi-C interaction frequency.
         """
-        W1, W2 = 1.0, 1.0
-        self.loop_weights = [(W1 * 0.8, W2 * 0.8) if size <= 0.4 else (W1 * 0.2, W2 * 0.2) for size in sizes]
+        if genomic_distances_bp is None:
+            genomic_distances_bp = self.calculate_loop_size()
+
+        loop_weights = []
+        min_bp = 150  # Hard lower boundary (~1 nucleosome / persistence length of yeast DNA)
+
+        for s_bp in genomic_distances_bp:
+            s_clamped = max(s_bp, min_bp)
+            
+            # Power-law contact probability decay
+            contact_probability = float((s_clamped / min_bp) ** (-gamma))
+            
+            # Scale weights proportional to chromatin contact frequency
+            w1 = round(contact_probability, 4)
+            w2 = round(contact_probability, 4)
+            
+            loop_weights.append((w1, w2))
+
+        self.loop_weights = loop_weights
         return self.loop_weights
 
+    def sample_yeast_intergenic_length(self, gene1_sign="+", gene2_sign="+"):
+        """
+        Generates realistic intergenic region lengths (in base pairs) for S. cerevisiae 
+        conditioned on adjacent gene orientations.
+
+        Args:
+            gene1_sign (str): Strand of upstream gene ('+' or '-')
+            gene2_sign (str): Strand of downstream gene ('+' or '-')
+
+        Returns:
+            int: Base pair length sampled from orientation-specific yeast distributions.
+        """
+        if gene1_sign == '-' and gene2_sign == '+':
+            # Divergent (<- ->): Promoter to Promoter (~550 bp mean, min 300 bp)
+            bp = int(np.random.normal(loc=550, scale=110))
+            return max(300, bp)
+
+        elif gene1_sign == '+' and gene2_sign == '-':
+            # Convergent (-> <-): Terminator to Terminator (~230 bp mean, min 80 bp)
+            bp = int(np.random.normal(loc=230, scale=50))
+            return max(80, bp)
+
+        else:
+            # Tandem / Unidirectional (-> -> or <- <-): Terminator to Promoter (~420 bp mean, min 150 bp)
+            bp = int(np.random.normal(loc=420, scale=80))
+            return max(150, bp)
 
     def inter_generator(self, adjacencies_list):
         """
-        Generates a list of intergenic regions with random base pairs.
+        Generates a list of yeast-realistic intergenic regions with base pair counts 
+        determined by adjacent gene orientation.
 
         Args:
             adjacencies_list (list): A list of adjacency elements.
 
         Returns:
-            list: A list of intergenic regions, each prefixed with an asterisk and containing a random number of base pairs.
+            list: Intergenic regions prefixed with '*' and realistic bp counts.
         """
         intergenic_regions = []
-        for i in adjacencies_list:
-            random_bp = random.randint(1, 10)
-            intergenic_regions.append('*' + str(random_bp))
-        return intergenic_regions
+        for adj in adjacencies_list:
+            sign1, sign2 = '+', '+'
+            
+            # Parse gene orientation signs if present in adjacencies (e.g., signed integers -1, 2)
+            if isinstance(adj, tuple) and len(adj) >= 2:
+                if isinstance(adj[0], (int, float)):
+                    sign1 = '-' if adj[0] < 0 else '+'
+                if isinstance(adj[1], (int, float)):
+                    sign2 = '-' if adj[1] < 0 else '+'
 
+            bp = self.sample_yeast_intergenic_length(sign1, sign2)
+            intergenic_regions.append('*' + str(bp))
+
+        return intergenic_regions
 
     def operations_intergenic_regions(self, intergenic_regions, adjacencies_genomeA, adjacencies_genomeB):
         """
-        Generates a list of operations involving intergenic regions based on the legal operations 
-        between two genomes.
-
-        Parameters:
-        - intergenic_regions (list): A list of intergenic regions to be used in the operations.
-        - adjacencies_genomeA (list): A list of adjacencies for genome A.
-        - adjacencies_genomeB (list): A list of adjacencies for genome B.
-
-        Returns:
-        - list: A list of operations where each operation  includes intergenic regions.
-
-        The method first retrieves all legal operations between the two genomes. For each legal operation, 
-        it checks if the operation involves tuples of adjacencies and modifies these tuples to include 
-        randomly chosen intergenic regions where appropriate. The updated operations are then returned 
-        in a list.
+        Generates a list of operations involving intergenic regions based on legal operations.
         """
         Start_node = Node(adjacencies_genomeA)
         list_of_legal_operations = Start_node.get_legal_operations(adjacencies_genomeB)
@@ -159,30 +193,23 @@ class Constraints:
 
         return operations_with_intergenic
 
-
     def intergenic_weight(self, intergenic_regions, operations_with_intergenic):
         """
-        Calculate the weight for each operation involving intergenic regions based on 
-        the loop weights and sizes.
+        Calculate weights for operations using Hi-C interaction weights combined with 
+        yeast intergenic length boundary penalties.
 
-        Parameters:
-        - intergenic_regions (list): A list of intergenic regions.
-        - operations_with_intergenic (list): A list of operations that include intergenic regions.
-
-        Returns:
-        - dict: A dictionary where the keys are operations and the values are dictionaries 
-                containing weights ('W1' and 'W2') and intergenic regions ('IRs').
-
-        This method calculates the weight for each operation by analyzing the intergenic regions 
-        present in the operation. It uses predefined loop weights and sizes to determine the weight 
-        values. The weights are based on the presence and values of intergenic regions in the operation.
+        Biological Rules:
+        - Baseline operation weight derived from Hi-C contact probability decay.
+        - Long IRs (>= 800 bp, typical of complex divergent promoters) apply structural penalties.
         """
         sizes = self.calculate_loop_size()
         self.loop_weights = self.calculate_loop_weight(sizes)
 
-        if not hasattr(self, 'loop_weights'):
-            raise AttributeError("loop_weights has not been calculated yet.")
-        
+        if not hasattr(self, 'loop_weights') or not self.loop_weights:
+            default_weight = (0.8, 0.8)
+        else:
+            default_weight = self.loop_weights[0]
+
         operation_weights_dict = {}
 
         for operation in operations_with_intergenic:
@@ -190,10 +217,10 @@ class Constraints:
                 continue
 
             IRs = []
-            W1, W2 = 0, 0
+            W1, W2 = 0.0, 0.0
 
             def process_element(element):
-                nonlocal W1, W2  
+                nonlocal W1, W2
                 if isinstance(element, tuple) and len(element) == 3:
                     parts = list(element)
                     string_part = None
@@ -204,17 +231,17 @@ class Constraints:
                             break
 
                     if string_part is not None:
-                        integer_part, float_part = parts
                         try:
                             IR = int(string_part[1:])
                             IRs.append(IR)
-                            
-                            if len(IRs) == 4 and IRs[0] >= 5 and IRs[1] >= 5:
+
+                            # S. cerevisiae thresholding: IR >= 800 bp indicates large regulatory intergenic spaces
+                            if len(IRs) == 4 and IRs[0] >= 800 and IRs[1] >= 800:
                                 W1 = W2 = self.loop_weights[-1][0] * 0.2
-                            elif len(IRs) == 1 and IRs[0] >= 5:
+                            elif len(IRs) == 1 and IRs[0] >= 800:
                                 W1 = W2 = self.loop_weights[-1][0] * 0.2
                             else:
-                                W1 = W2 = self.loop_weights[0][0] * 0.8
+                                W1 = W2 = default_weight[0] * 0.8
                         except ValueError:
                             print(f"Invalid integer value in string: {string_part}")
                 elif isinstance(element, tuple):
@@ -227,32 +254,3 @@ class Constraints:
             operation_weights_dict[operation] = {"W1": W1, "W2": W2, "IRs": IRs}
 
         return operation_weights_dict
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

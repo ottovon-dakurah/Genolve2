@@ -20,12 +20,30 @@ def read_csv(file_path):
     with open(file_path, 'r') as file:
         return [list(map(int, line.strip().split(','))) for line in file]
 
+
 def flatten_csv(file_path):
     """
     Reads a CSV file and flattens all rows into a single list of strings.
     """
     with open(file_path, 'r') as file:
         return [item for line in file for item in line.strip().split(',')]
+
+
+def classify_intergenic_type(gene_a, gene_b):
+    """
+    Classifies the intergenic region type between two adjacent genes 
+    based on their orientation signs in S. cerevisiae.
+    """
+    sign_a = '-' if gene_a < 0 else '+'
+    sign_b = '-' if gene_b < 0 else '+'
+
+    if sign_a == '-' and sign_b == '+':
+        return 'Divergent'    # <- -> (Promoter-Promoter)
+    elif sign_a == '+' and sign_b == '-':
+        return 'Convergent'   # -> <- (Terminator-Terminator)
+    else:
+        return 'Tandem'       # -> -> or <- <- (Terminator-Promoter)
+
 
 def run(args):
     """
@@ -35,18 +53,15 @@ def run(args):
     stdoutOrigin = sys.stdout
     sys.stdout = open(args.output_file, 'w')
 
-    # change filepath to your working directory
-    genomeA = read_csv("/home/22204911/Documents/Run_1/FJSA.txt")
-    genomeB = read_csv("/home/22204911/Documents/Run_1/MTZ.txt")
-    weight_ratios = read_csv("/home/22204911/Documents/Run_1/Weight_ratios.txt")
-    fragments = flatten_csv("/home/22204911/Documents/Run_1/frag.txt")
+    # Change filepath to your working directory
+    genomeA = read_csv("/Users/otto/Genolve2/Text_files/FJSA.txt")
+    genomeB = read_csv("/Users/otto/Genolve2/Text_files/MTZ.txt")
+    weight_ratios = read_csv("/Users/otto/Genolve2/Text_files/Weight_ratios.txt")
+    fragments = flatten_csv("/Users/otto/Genolve2/Text_files/frag.txt")
 
-
-    
     get_adjacencies = Extremities_and_adjacencies()
     
     adjacencies_genomeA = get_adjacencies.ordered_and_sorted_adjacencies(genomeA)
-
     adjacencies_genomeB = get_adjacencies.ordered_and_sorted_adjacencies(genomeB)
 
     # Create start and target node
@@ -71,11 +86,13 @@ def run(args):
 
     network = Path_network.build_network(hash_table)
 
-
     shortest_paths = (list(all_shortest_paths(network, start_node, target_node, weight='weight')))
 
     j = 1
-    tot_b_trl = tot_u_trl = tot_inv = tot_trp0 = tot_trp1 = tot_trp2 = tot_fus = tot_fis = tot_ins = tot_dele = tot_dup  = 0  
+    tot_b_trl = tot_u_trl = tot_inv = tot_trp0 = tot_trp1 = tot_trp2 = tot_fus = tot_fis = tot_ins = tot_dele = tot_dup = 0  
+    
+    # Track intergenic region type frequencies at rearrangement breakpoints
+    tot_divergent_ir = tot_convergent_ir = tot_tandem_ir = 0
 
     Paths_state = []
     Paths_state_weight = []
@@ -107,7 +124,6 @@ def run(args):
             i += 1
         Paths_state.append((path_state))
         Paths_state_weight.append(path_state_weight)
-        #time.sleep(0.00001)
 
     for path in tqdm(shortest_paths, desc="Calculating Paths Metrics", bar_format=bar_format, ascii='-*'):
 
@@ -130,9 +146,28 @@ def run(args):
             if i > 0:
                 x = path[i - 1].children.index(current)
                 operation_type = path[i - 1].children_operations[x][1]
+                operation_details = path[i - 1].children_operations[x][0]
 
                 if operation_type in operation_counters:
                     operation_counters[operation_type] += 1
+
+                # Parse operation details to classify rearrangement breakpoints by intergenic type
+                def parse_and_classify_adjacencies(item):
+                    nonlocal tot_divergent_ir, tot_convergent_ir, tot_tandem_ir
+                    if isinstance(item, tuple):
+                        if len(item) == 2 and all(isinstance(x, int) for x in item):
+                            ir_type = classify_intergenic_type(item[0], item[1])
+                            if ir_type == 'Divergent':
+                                tot_divergent_ir += 1
+                            elif ir_type == 'Convergent':
+                                tot_convergent_ir += 1
+                            elif ir_type == 'Tandem':
+                                tot_tandem_ir += 1
+                        else:
+                            for sub_item in item:
+                                parse_and_classify_adjacencies(sub_item)
+
+                parse_and_classify_adjacencies(operation_details)
 
         tot_b_trl += operation_counters['b_trl']
         tot_u_trl += operation_counters['u_trl']
@@ -147,7 +182,8 @@ def run(args):
         tot_dup += operation_counters['dup']
 
         j += 1
-        # time.sleep(0.00001)
+
+    num_solutions = len(shortest_paths) if len(shortest_paths) > 0 else 1
 
     print('*****************************************************************************************Genome Evolution Analysis*******************************************************************************')
     print('\n')
@@ -157,18 +193,24 @@ def run(args):
     print('Number of most likely biological paths (solutions): ', len(shortest_paths))
     print('\n')
     print('Average number of evolutionary events per solution (Edit Distance): ',
-          float(tot_inv / len(shortest_paths)) + float(tot_trp1 / len(shortest_paths)) + float(
-              2 * (tot_trp1 / len(shortest_paths))) + float(tot_b_trl / len(shortest_paths)) + float(
-              tot_u_trl / len(shortest_paths)) + float(tot_fis / len(shortest_paths)) + float(
-              tot_fus / len(shortest_paths)) + float(tot_ins/len(shortest_paths)) + float(tot_dele/len(shortest_paths)) + float(tot_dup/len(shortest_paths)))
+          float(tot_inv / num_solutions) + float(tot_trp1 / num_solutions) + float(
+              2 * (tot_trp1 / num_solutions)) + float(tot_b_trl / num_solutions) + float(
+              tot_u_trl / num_solutions) + float(tot_fis / num_solutions) + float(
+              tot_fus / num_solutions) + float(tot_ins / num_solutions) + float(tot_dele / num_solutions) + float(tot_dup / num_solutions))
     print('\n')
     print('Average number of each event per solution:')
-    print('Inversions: ', float(tot_inv / len(shortest_paths)),  'Transpositions_type 1: ',
-          float(tot_trp1 / len(shortest_paths)), '  Transpositions_type 2: ', float(tot_trp2 / len(shortest_paths)),
-          '  Balanced translocations: ', float(tot_b_trl / len(shortest_paths)), '  Unbalanced translocations: ',
-          float(tot_u_trl / len(shortest_paths)), '  Fusions: ', float(tot_fus / len(shortest_paths)), '  Fissions: ', float(tot_fis / len(shortest_paths)), 
-          'Insertions: ', float(tot_ins/len(shortest_paths)), 'Deletions: ', float(tot_dele/len(shortest_paths)), 'Duplications: ', float(tot_dup/len(shortest_paths)))
+    print('Inversions: ', float(tot_inv / num_solutions),  'Transpositions_type 1: ',
+          float(tot_trp1 / num_solutions), '  Transpositions_type 2: ', float(tot_trp2 / num_solutions),
+          '  Balanced translocations: ', float(tot_b_trl / num_solutions), '  Unbalanced translocations: ',
+          float(tot_u_trl / num_solutions), '  Fusions: ', float(tot_fus / num_solutions), '  Fissions: ', float(tot_fis / num_solutions), 
+          'Insertions: ', float(tot_ins / num_solutions), 'Deletions: ', float(tot_dele / num_solutions), 'Duplications: ', float(tot_dup / num_solutions))
     
+    print('\n')
+    print('Rearrangement Breakpoints by Intergenic Region Type (Average per Solution):')
+    print('Divergent (<- ->): ', float(tot_divergent_ir / num_solutions),
+          '  Convergent (-> <-): ', float(tot_convergent_ir / num_solutions),
+          '  Tandem (-> -> / <- <-): ', float(tot_tandem_ir / num_solutions))
+
     print('\n\n')
     print('Solutions: ')
     path_counter = 1
@@ -188,7 +230,7 @@ def run(args):
             if valid_chromosomes:
                 
                 if inserted_fragment is None:
-                    num_fragments_to_insert = random.randint(1, 3) #change number of FDNA fragments here
+                    num_fragments_to_insert = random.randint(1, 3) # change number of FDNA fragments here
                     num_fragments_to_insert = min(num_fragments_to_insert, len(valid_chromosomes))
 
                     inserted_fragments = []
@@ -225,14 +267,12 @@ def run(args):
             print(f"({new_genome}, {operation})")
         path_counter += 1
 
-
     print('\n\n')
     print('****************************************************************************************End of Analysis****************************************************************************************')
     print('*** ins = insertion, dele = deletion, dup = duplication, inv = inversion, fis = fission, fus = fusion, u_trl = unbalance translocation, b_trl = balance translocation, trp = transposition ***')
 
     sys.stdout.close()
     sys.stdout = stdoutOrigin
-
 
 
 def main():
@@ -245,13 +285,12 @@ def main():
     parser.add_argument("-r",
                         help='the ratios in which each evolutionary events is expected to occur in the order inversions, transpositions, balanced translocations, unbalanced translocations, fissions, fusions, insertions, deletions,duplications',
                         dest='ratios', required=True)
-    parser.add_argument("-f", help="this is the set of foreign DNA fragments that are to be inserted into the genome", dest= "fDNA", required=True)
+    parser.add_argument("-f", help="this is the set of foreign DNA fragments that are to be inserted into the genome", dest="fDNA", required=True)
     parser.add_argument("-o", help="the name of the output file that will contain the set of evolutionary events that transformed the source genome into the target genome (solutions)",
                         dest='output_file', required=True)
     parser.set_defaults(func=run)
     args = parser.parse_args()
     args.func(args)
-
 
 
 if __name__ == "__main__":
