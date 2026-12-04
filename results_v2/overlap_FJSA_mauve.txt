@@ -1,0 +1,146 @@
+37 breakpoints; 129 H3K9ac peaks; chromosomes without peaks: chrVI
+
+### H3K9ac peaks
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	4	4	1	0.07	0.0679	0.815
+chrII	814	10	1	0	0.01	1	1
+chrIII	317	1	1	0	0.00	1	1
+chrIV	1532	15	6	1	0.06	0.0574	0.689
+chrV	577	6	4	0	0.04	1	1
+chrVII	1091	10	7	0	0.06	1	1
+chrVIII	563	8	5	0	0.07	1	1
+chrX	746	6	12	0	0.10	1	1
+chrXI	667	2	2	0	0.01	1	1
+chrXII	1079	11	4	0	0.04	1	1
+chrXIII	925	6	2	0	0.01	1	1
+chrXIV	785	3	1	0	0.00	1	1
+POOLED	9327	82	49	2	0.43	0.0689	NA
+Permutation (10000 draws, features padded +/-500 bp, any overlap): observed 2/37 (5.4%), expected 0.46 (1.3%), fold 4.31, p_enrichment = 0.0782, p_depletion = 0.989
+Median distance to nearest peak: observed 58.5 kb, null median 42.3 kb, one-sided p (closer than chance) = 0.901
+
+### SGD feature: gene
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	194	4	4	3.36	0.495	1
+chrII	814	787	1	0	0.97	1	1
+chrIII	317	300	1	1	0.95	0.946	1
+chrIV	1532	1446	6	5	5.66	0.96	1
+chrV	577	542	4	3	3.76	0.98	1
+chrVII	1091	1028	7	5	6.60	0.995	1
+chrVIII	563	536	5	5	4.76	0.781	1
+chrX	746	708	12	10	11.39	0.98	1
+chrXI	667	646	2	2	1.94	0.938	1
+chrXII	1079	1015	4	4	3.76	0.783	1
+chrXIII	925	886	2	2	1.92	0.917	1
+chrXIV	785	758	1	1	0.97	0.966	1
+POOLED	9327	8846	49	42	46.47	0.997	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 24/37 (64.9%), expected 32.32 (87.3%), fold 0.74, p_enrichment = 1, p_depletion = 0.0002
+
+### SGD feature: mRNA
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	194	4	4	3.36	0.495	1
+chrII	814	787	1	0	0.97	1	1
+chrIII	317	300	1	1	0.95	0.946	1
+chrIV	1532	1446	6	5	5.66	0.96	1
+chrV	577	543	4	3	3.76	0.981	1
+chrVII	1091	1028	7	5	6.60	0.995	1
+chrVIII	563	536	5	5	4.76	0.781	1
+chrX	746	708	12	10	11.39	0.98	1
+chrXI	667	646	2	2	1.94	0.938	1
+chrXII	1079	1015	4	4	3.76	0.783	1
+chrXIII	925	886	2	2	1.92	0.917	1
+chrXIV	785	759	1	1	0.97	0.967	1
+POOLED	9327	8848	49	42	46.48	0.997	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 24/37 (64.9%), expected 32.38 (87.5%), fold 0.74, p_enrichment = 1, p_depletion = 0.0005
+
+### SGD feature: CDS
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	194	4	4	3.36	0.495	1
+chrII	814	788	1	0	0.97	1	1
+chrIII	317	296	1	1	0.93	0.934	1
+chrIV	1532	1480	6	5	5.80	0.984	1
+chrV	577	540	4	3	3.74	0.978	1
+chrVII	1091	1035	7	5	6.64	0.996	1
+chrVIII	563	544	5	5	4.83	0.842	1
+chrX	746	716	12	9	11.52	0.999	1
+chrXI	667	632	2	2	1.90	0.898	1
+chrXII	1079	1026	4	3	3.80	0.987	1
+chrXIII	925	897	2	2	1.94	0.94	1
+chrXIV	785	765	1	1	0.97	0.975	1
+POOLED	9327	8913	49	40	46.83	1	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 17/37 (45.9%), expected 29.36 (79.3%), fold 0.58, p_enrichment = 1, p_depletion = 0.0001
+
+### SGD feature: exon
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	196	4	4	3.39	0.516	1
+chrII	814	794	1	0	0.98	1	1
+chrIII	317	300	1	1	0.95	0.946	1
+chrIV	1532	1492	6	5	5.84	0.991	1
+chrV	577	547	4	3	3.79	0.985	1
+chrVII	1091	1048	7	7	6.72	0.754	1
+chrVIII	563	546	5	5	4.85	0.857	1
+chrX	746	727	12	9	11.69	1	1
+chrXI	667	639	2	2	1.92	0.918	1
+chrXII	1079	1046	4	4	3.88	0.883	1
+chrXIII	925	906	2	2	1.96	0.959	1
+chrXIV	785	769	1	1	0.98	0.98	1
+POOLED	9327	9010	49	43	47.33	0.999	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 19/37 (51.4%), expected 29.61 (80.0%), fold 0.64, p_enrichment = 1, p_depletion = 0.0001
+
+### SGD feature: tRNA
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	4	4	0	0.07	1	1
+chrII	814	12	1	0	0.01	1	1
+chrIII	317	11	1	0	0.03	1	1
+chrIV	1532	31	6	1	0.12	0.116	1
+chrV	577	21	4	0	0.15	1	1
+chrVII	1091	37	7	1	0.24	0.215	1
+chrVIII	563	12	5	1	0.11	0.102	1
+chrX	746	28	12	0	0.45	1	1
+chrXI	667	21	2	0	0.06	1	1
+chrXII	1079	25	4	2	0.09	0.00301	0.0361
+chrXIII	925	23	2	0	0.05	1	1
+chrXIV	785	14	1	0	0.02	1	1
+POOLED	9327	239	49	5	1.26	0.00807	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 1/37 (2.7%), expected 0.37 (1.0%), fold 2.67, p_enrichment = 0.319, p_depletion = 0.949
+
+### SGD feature: rRNA
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 1 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	0	4	0	0.00	nan	nan
+chrII	814	0	1	0	0.00	nan	nan
+chrIII	317	0	1	0	0.00	nan	nan
+chrIV	1532	0	6	0	0.00	nan	nan
+chrV	577	0	4	0	0.00	nan	nan
+chrVII	1091	0	7	0	0.00	nan	nan
+chrVIII	563	0	5	0	0.00	nan	nan
+chrX	746	0	12	0	0.00	nan	nan
+chrXI	667	0	2	0	0.00	nan	nan
+chrXII	1079	22	4	0	0.08	1	1
+chrXIII	925	0	2	0	0.00	nan	nan
+chrXIV	785	0	1	0	0.00	nan	nan
+POOLED	9327	22	49	0	0.12	1	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 0/37 (0.0%), expected 0.05 (0.1%), fold 0.00, p_enrichment = 1, p_depletion = 0.948
+
+### SGD feature: ARS
+Hypergeometric, 1000 bp bins (upper tail; Bonferroni over 12 chromosomes with features)
+chrom	N_bins	n_feature	K_breakpoint	k_both	expected_k	p	p_bonf
+chrI	231	18	4	0	0.31	1	1
+chrII	814	29	1	0	0.04	1	1
+chrIII	317	24	1	1	0.08	0.0757	0.909
+chrIV	1532	57	6	1	0.22	0.204	1
+chrV	577	28	4	1	0.19	0.181	1
+chrVII	1091	36	7	2	0.23	0.02	0.24
+chrVIII	563	21	5	0	0.19	1	1
+chrX	746	34	12	2	0.55	0.1	1
+chrXI	667	21	2	0	0.06	1	1
+chrXII	1079	40	4	0	0.15	1	1
+chrXIII	925	31	2	0	0.07	1	1
+chrXIV	785	25	1	0	0.03	1	1
+POOLED	9327	364	49	7	1.91	0.00272	NA
+Permutation (10000 draws, features padded +/-0 bp, any overlap): observed 4/37 (10.8%), expected 0.72 (2.0%), fold 5.54, p_enrichment = 0.0048, p_depletion = 0.999
