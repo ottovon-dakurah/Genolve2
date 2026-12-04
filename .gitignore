@@ -1,2 +1,14 @@
-__pycache__
+__pycache__/
 dataset/
+.DS_Store
+venv/
+Genolv/
+# unpublished manuscript drafts and Word lock files
+*.docx
+~$*
+# large or re-downloadable data (see README; archived on Zenodo)
+data/downloads/
+data/mauve_output.xmfa
+data/blocks_*.txt
+results_v2/batch.seed*.txt
+test.txt

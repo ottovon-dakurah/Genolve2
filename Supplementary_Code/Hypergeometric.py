@@ -38,24 +38,39 @@ class hypergeometric:
 			nCr = -1
 		return nCr
 
+	def log_nCr(self, n, r):
+		"""
+		PATCH: log of n choose r via lgamma. The previous nCr() divided exact
+		factorials as floats, which overflows for realistic chromosome sizes
+		(e.g. N = 1532 bins on chromosome IV) and then returned -1, causing the
+		chromosome to be silently dropped by corrected_p-values.py.
+		"""
+		if r < 0 or r > n:
+			return float('-inf')
+		return math.lgamma(n + 1) - math.lgamma(r + 1) - math.lgamma(n - r + 1)
+
 	def calculate_hypergeometric(self,N,n,K,k):
 		"""
-        Calculates the hypergeometric probability.
-        :param N: Total population size.
-        :param n: Sample size.
-        :param K: Total number of successes in the population.
-        :param k: Number of successes in the sample.
-        :return: Hypergeometric probability or -1 if an error occurs.
-        """
-		NCn = self.nCr(N,n)
-		N_KCn_k = self.nCr(N-K, n-k)
-		KCk = self.nCr(K,k)
-		if NCn == -1 or N_KCn_k == -1 or KCk == -1:
+		PATCH: returns the one-sided UPPER-TAIL p-value P(X >= k) for
+		X ~ Hypergeometric(N, K, n), i.e. the probability of observing at least k
+		overlapping bins by chance. The previous version returned the point
+		probability P(X = k), which is not a p-value.
+		:param N: Total number of bins.
+		:param n: Number of bins with feature 2 (e.g. acetylated / spatial proximity).
+		:param K: Number of bins with feature 1 (e.g. breakpoints).
+		:param k: Number of bins with both (observed overlap).
+		:return: P(X >= k), or -1 if the inputs are inconsistent.
+		"""
+		if min(N, n, K, k) < 0 or n > N or K > N or k > min(n, K):
 			return -1
-		else:
-			p = KCk*N_KCn_k/NCn
-		return p
-	
+		log_total = self.log_nCr(N, n)
+		terms = [self.log_nCr(K, i) + self.log_nCr(N - K, n - i) - log_total
+				 for i in range(k, min(n, K) + 1)]
+		terms = [t for t in terms if t != float('-inf')]
+		if not terms:
+			return 0.0
+		m = max(terms)
+		return min(1.0, math.exp(m) * sum(math.exp(t - m) for t in terms))
 
 	def number_of_bins(self,bin_width, list_of_values):
 		"""

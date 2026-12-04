@@ -1,0 +1,12 @@
+{
+  "title": "Genolve+: constraint-weighted reconstruction of genome rearrangement pathways",
+  "upload_type": "software",
+  "version": "2.0.0",
+  "license": "MIT",
+  "description": "Genolve+ extends the restricted double-cut-and-join (rDCJ) rearrangement model by weighting each candidate operation with Hi-C contact decay and intergenic context evaluated at its own cut sites, enumerates all minimum-cost rearrangement scenarios and collapses re-orderings into distinct solutions. Includes a simulation benchmark and scripts for placing Mauve-derived breakpoints on a reference genome and testing their overlap with chromatin marks and genomic features.",
+  "creators": [
+    {"name": "Dakurah, Ottovon Bismark", "affiliation": "Stellenbosch University"},
+    {"name": "Fouche, Helene", "affiliation": "Stellenbosch University"}
+  ],
+  "keywords": ["genome rearrangement", "double-cut-and-join", "Hi-C", "intergenic regions", "comparative genomics", "Saccharomyces cerevisiae"]
+}
