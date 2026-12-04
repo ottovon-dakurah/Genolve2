@@ -175,7 +175,7 @@ MIT; see [LICENSE](LICENSE).
 ## Contact
 
 - [GitHub Issues](https://github.com/ottovon-dakurah/Genolve2/issues)
-- odakurah@sun.ac.za
+- obdakurah@sun.ac.za
 
 ## Version history
 
