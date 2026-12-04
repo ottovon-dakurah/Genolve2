@@ -4,6 +4,11 @@ title: "Genolve+: constraint-weighted reconstruction of genome rearrangement pat
 version: 2.0.0
 date-released: 2026-12-04
 license: MIT
+doi: 10.5281/zenodo.24829971
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24829972
+    description: "Genolve+ v2.0.0"
 repository-code: "https://github.com/ottovon-dakurah/Genolve2"
 authors:
   - family-names: Dakurah

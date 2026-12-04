@@ -1,5 +1,7 @@
 # Genolve+: constraint-weighted reconstruction of genome rearrangement pathways
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829972.svg)](https://doi.org/10.5281/zenodo.24829972)
+
 Genolve+ (Genolve2) reconstructs the rearrangement events (inversions, transpositions, balanced and unbalanced translocations, fusions, fissions, insertions, deletions and duplications) that transform a source genome into a target genome, given as signed synteny blocks. It extends the restricted double-cut-and-join (rDCJ) model [1,2] and enumerates all minimum-cost scenarios.
 
 Most parsimonious scenarios are rarely unique. Genolve+ therefore weights each candidate operation by biological constraints evaluated **at that operation's own cut sites in the current genome**:
@@ -127,7 +129,7 @@ curl -O http://sgd-archive.yeastgenome.org/curation/chromosomal_feature/saccharo
 gunzip -k *.gz
 ```
 
-The Mauve alignment (`mauve_output.xmfa`) and the per-seed reports (`results_v2/batch.seed*.txt`) are too large for the repository. They are archived with the Zenodo record (see Citation).
+The Mauve alignment (`mauve_output.xmfa`) and the per-seed reports (`results_v2/batch.seed*.txt`) are too large for the repository. They are available from the corresponding author and will be archived on Zenodo.
 
 ## Repository structure
 
@@ -144,12 +146,12 @@ The Mauve alignment (`mauve_output.xmfa`) and the per-seed reports (`results_v2/
 
 ## Citation
 
-If you use Genolve+, please cite the software archive (DOI to be added) and the accompanying manuscript:
+If you use Genolve+, please cite the software archive and the accompanying manuscript. Version 2.0.0: https://doi.org/10.5281/zenodo.24829972 (all versions: https://doi.org/10.5281/zenodo.24829971).
 
 ```
 Dakurah OB, Fouche H, Koh TPS, Patterton H-G. Genolve+: constraint-weighted reconstruction of genome
 rearrangement pathways, with an application to wild and domesticated Saccharomyces cerevisiae. (submitted)
-Software: https://github.com/ottovon-dakurah/Genolve2
+Software: Genolve+ v2.0.0. Zenodo. https://doi.org/10.5281/zenodo.24829972
 ```
 
 ## References
