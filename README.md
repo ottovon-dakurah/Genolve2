@@ -38,7 +38,7 @@ It also fixes several bugs that changed reported numbers:
 ## Installation
 
 ```bash
-git clone https://github.com/Ottovon-Bis89/Genolve2.git
+git clone https://github.com/ottovon-dakurah/Genolve2.git
 cd Genolve2
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
@@ -149,7 +149,7 @@ If you use Genolve+, please cite the software archive (DOI to be added) and the 
 ```
 Dakurah OB, Fouche H, Koh TPS, Patterton H-G. Genolve+: constraint-weighted reconstruction of genome
 rearrangement pathways, with an application to wild and domesticated Saccharomyces cerevisiae. (submitted)
-Software: https://github.com/Ottovon-Bis89/Genolve2
+Software: https://github.com/ottovon-dakurah/Genolve2
 ```
 
 ## References
@@ -174,7 +174,7 @@ MIT; see [LICENSE](LICENSE).
 
 ## Contact
 
-- [GitHub Issues](https://github.com/Ottovon-Bis89/Genolve2/issues)
+- [GitHub Issues](https://github.com/ottovon-dakurah/Genolve2/issues)
 - odakurah@sun.ac.za
 
 ## Version history
